@@ -1,28 +1,20 @@
 package top.blueicemiaow.blueiceservertweaks;
 
 import net.fabricmc.api.ModInitializer;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.Block;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.metadata.ModMetadata;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import top.blueicemiaow.blueiceservertweaks.api.Config;
-import top.blueicemiaow.blueiceservertweaks.api.LoggerWrapper;
+import top.blueicemiaow.blueiceservertweaks.api.Constants;
+import top.blueicemiaow.blueiceservertweaks.api.Entrypoint;
+import top.blueicemiaow.blueiceservertweaks.api.References;
 import top.blueicemiaow.blueiceservertweaks.tools.ConfigHelper;
 import top.blueicemiaow.blueiceservertweaks.tools.Register;
 import top.blueicemiaow.blueiceservertweaks.tools.TranslationHelper;
 
-import java.util.HashMap;
-import java.util.UUID;
-
-public class BlueIceServerTweaks implements ModInitializer {
-    public static final String MODID = "blueice_server_tweaks";
+public final class BlueIceServerTweaks implements ModInitializer {
     public static final Logger LOGGER = LogManager.getLogger();
-    public static final String PREFIX = "BIST";
-    public static final LoggerWrapper WRAPPER = new LoggerWrapper(LOGGER, PREFIX);
-    public static final String WILDCARD = "*";
 
     public static Config config = null;
 
@@ -31,14 +23,27 @@ public class BlueIceServerTweaks implements ModInitializer {
         LOGGER.info("Initializing BlueIce Server Tweaks...");
         TranslationHelper.init();
         ConfigHelper.read();
-        WRAPPER.info(TranslationHelper.get("read_config"));
+        Constants.WRAPPER.info(TranslationHelper.get("read_config"));
+        FabricLoader.getInstance().getEntrypointContainers(Constants.ENTRYPOINT, Entrypoint.class).forEach(container -> {
+            ModMetadata mod = container.getProvider().getMetadata();
+            try {
+                container.getEntrypoint().onEntrypointLoad();
+                References.entrypoints.add(container);
+                Constants.WRAPPER.info(TranslationHelper.format("load_entrypoint", mod.getName(), mod.getId(), container.getDefinition()));
+            } catch (Exception e) {
+                Constants.WRAPPER.warn(TranslationHelper.format("fail_entrypoint", mod.getName(), mod.getId(), container.getDefinition()));
+            }
+        });
+        if (!References.entrypoints.isEmpty()) {
+            Constants.WRAPPER.info(TranslationHelper.format("load_entrypoints", References.entrypoints.size()));
+        }
         Register.commands();
-        WRAPPER.info(TranslationHelper.get("register_commands"));
+        Constants.WRAPPER.info(TranslationHelper.get("register_commands"));
         Register.events();
-        WRAPPER.info(TranslationHelper.get("register_events"));
+        Constants.WRAPPER.info(TranslationHelper.get("register_events"));
         Register.tick();
-        WRAPPER.info(TranslationHelper.get("register_tick"));
+        Constants.WRAPPER.info(TranslationHelper.get("register_tick"));
         Register.post();
-        WRAPPER.info(TranslationHelper.get("register_post"));
+        Constants.WRAPPER.info(TranslationHelper.get("register_post"));
     }
 }

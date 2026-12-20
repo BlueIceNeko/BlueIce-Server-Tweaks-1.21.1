@@ -1,15 +1,14 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "building",
-  "pattern": [
-    "ii",
-    "ii"
-  ],
-  "key": {
-    "i": {
+  "ingredients": [
+    {
+      "item": "minecraft:ice"
+    },
+    {
       "item": "minecraft:ice"
     }
-  },
+  ],
   "result": {
     "id": "minecraft:packed_ice",
     "count": 1

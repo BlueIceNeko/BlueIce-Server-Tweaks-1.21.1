@@ -13,20 +13,21 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
-import top.blueicemiaow.blueiceservertweaks.BlueIceServerTweaks;
+import top.blueicemiaow.blueiceservertweaks.api.Constants;
 import top.blueicemiaow.blueiceservertweaks.tools.CommandHelper;
 import top.blueicemiaow.blueiceservertweaks.tools.PermissionHelper;
 import top.blueicemiaow.blueiceservertweaks.tools.TranslationHelper;
 
-public class Painting {
+public final class Painting {
+    private Painting() {}
+
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext commandBuildContext, Commands.CommandSelection environment) {
         dispatcher.register(Commands.literal("painting").then(Commands.argument("id", StringArgumentType.greedyString()).executes(arguments -> {
             if (arguments.getSource().getEntity() instanceof ServerPlayer player && PermissionHelper.check(player, "painting")) {
                 String id = StringArgumentType.getString(arguments, "id");
-                String snbt = "{id:\"minecraft:painting\",variant:\"" + id + "\"}";
                 CompoundTag nbt;
                 try {
-                    nbt = TagParser.parseTag(snbt);
+                    nbt = TagParser.parseTag("{id:\"minecraft:painting\",variant:\"" + id + "\"}");
                 } catch (CommandSyntaxException e) {
                     e.printStackTrace();
                     return 0;
@@ -35,7 +36,7 @@ public class Painting {
                 painting.set(DataComponents.ENTITY_DATA, CustomData.of(nbt));
                 painting.setCount(1);
                 player.getInventory().add(painting);
-                BlueIceServerTweaks.WRAPPER.info(CommandHelper.getEntityInfos(player) + TranslationHelper.get("get_painting") + id);
+                Constants.WRAPPER.info(TranslationHelper.format("get_painting", CommandHelper.getEntityInfos(player), id));
             }
             return 0;
         })));

@@ -6,7 +6,7 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
-import top.blueicemiaow.blueiceservertweaks.BlueIceServerTweaks;
+import top.blueicemiaow.blueiceservertweaks.api.Constants;
 import top.blueicemiaow.blueiceservertweaks.api.References;
 import top.blueicemiaow.blueiceservertweaks.tools.CommandHelper;
 import top.blueicemiaow.blueiceservertweaks.tools.PermissionHelper;
@@ -14,7 +14,9 @@ import top.blueicemiaow.blueiceservertweaks.tools.TranslationHelper;
 
 import java.util.UUID;
 
-public class Fly {
+public final class Fly {
+    private Fly() {}
+
     public static void set(ServerPlayer player, boolean enabled) {
         UUID uuid = player.getUUID();
         if (enabled) {
@@ -29,10 +31,10 @@ public class Fly {
         if (!player.isCreative()) {
             player.getAbilities().mayfly = enabled;
             if (enabled) {
-                BlueIceServerTweaks.WRAPPER.info("%s%s".formatted(CommandHelper.getEntityInfos(player), TranslationHelper.get("fly_enabled")));
+                Constants.WRAPPER.info(TranslationHelper.format("fly_enabled", CommandHelper.getEntityInfos(player)));
             } else {
                 player.getAbilities().flying = false;
-                BlueIceServerTweaks.WRAPPER.info("%s%s".formatted(CommandHelper.getEntityInfos(player), TranslationHelper.get("fly_disabled")));
+                Constants.WRAPPER.info(TranslationHelper.format("fly_disabled", CommandHelper.getEntityInfos(player)));
             }
             player.onUpdateAbilities();
         }

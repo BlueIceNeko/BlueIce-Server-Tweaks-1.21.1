@@ -27,6 +27,8 @@
     "VehicleEntityMixin",
     "AbstractArrowMixin",
     "LeashableMixin",
+    "VillagerMixin",
+    "ZombieMixin",
     "BeaconBlockEntityMixin",
     "PiglinAiMixin",
     "EnchantmentHelperMixin",

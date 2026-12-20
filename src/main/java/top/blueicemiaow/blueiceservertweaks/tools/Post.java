@@ -7,7 +7,9 @@ import net.minecraft.world.entity.ai.gossip.GossipType;
 import net.minecraft.world.level.GameRules;
 import top.blueicemiaow.blueiceservertweaks.mixins.GossipTypeMixin;
 
-public class Post {
+public final class Post {
+    private Post() {}
+
     public static void majorPositive(ServerLevel level, boolean enabled) {
         GossipTypeMixin majorPositive = (GossipTypeMixin) (Object) GossipType.MAJOR_POSITIVE;
         int value = enabled ? 100 : 20;

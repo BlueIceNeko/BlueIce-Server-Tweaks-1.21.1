@@ -1,107 +1,101 @@
 package top.blueicemiaow.blueiceservertweaks.tools;
 
-import com.google.gson.Gson;
+import com.google.gson.JsonSyntaxException;
+import com.google.gson.reflect.TypeToken;
 import net.minecraft.server.level.ServerPlayer;
-import top.blueicemiaow.blueiceservertweaks.BlueIceServerTweaks;
 import top.blueicemiaow.blueiceservertweaks.api.Config;
+import top.blueicemiaow.blueiceservertweaks.api.Constants;
 import top.blueicemiaow.blueiceservertweaks.api.References;
 
 import java.io.IOException;
+import java.lang.reflect.Type;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.HashMap;
+import java.util.Map;
 
-public class PermissionHelper {
-    public static final String PREFIX = "config/permissions";
-    public static final String SUFFIX = ".json";
-    public static final String PERM_CREATE_FATAL = "Unable to create permission file!";
-    public static final String PERM_READ_FATAL = "Unable to read permission file!";
-    public static final String PERM_WRITE_FATAL = "Unable to write permission file!";
+public final class PermissionHelper {
+    private PermissionHelper() {}
+
+    public static final Path DIR = Paths.get("config/permissions");
+
+    public static final String PERM_CREATE_ERROR = "Unable to create permission file!";
+    public static final String PERM_READ_ERROR = "Unable to read permission file!";
+    public static final String PERM_WRITE_ERROR = "Unable to write permission file!";
+    public static final String PERM_PARSE_ERROR = "Unable to parse permission file!";
+
+    public static final Type permissionsType = new TypeToken<Map<String, Boolean>>() {}.getType();
 
     public static boolean check(ServerPlayer player, String command) {
         return !ConfigHelper.get(Config.permission_system) || player.hasPermissions(2) || get(player, command);
     }
 
-    public static boolean get(ServerPlayer player, String command) {
-        init(player);
-        return References.permissions.get(player.getUUID()).getOrDefault(command, false);
+    public static boolean get(ServerPlayer player, String permission) {
+        return References.defaultPermissions.containsKey(permission) && getPermissions(player).computeIfAbsent(permission, References.defaultPermissions::get);
     }
 
-    public static void set(ServerPlayer player, String command, boolean permission) {
-        init(player);
-        References.permissions.get(player.getUUID()).put(command, permission);
-        write(player);
+    public static void set(ServerPlayer player, String permission, boolean enabled) {
+        getPermissions(player).put(permission, enabled);
     }
 
-    public static void init(ServerPlayer player) {
-        if (!References.permissions.containsKey(player.getUUID())) {
-            read(player);
+    public static HashMap<String, Boolean> getPermissions(ServerPlayer player) {
+        return References.permissions.getOrDefault(player.getUUID(), read(player));
+    }
+
+    public static boolean register(String permission, boolean enabled) {
+        if (References.defaultPermissions.containsKey(permission)) {
+            return false;
         }
+        References.defaultPermissions.put(permission, enabled);
+        return true;
     }
 
-    @SuppressWarnings("unchecked")
-    private static void read(ServerPlayer player) {
-        Path path = Paths.get(PREFIX);
-        if (!Files.exists(path)) {
-            try {
-                Files.createDirectory(path);
-            } catch (IOException e) {
-                BlueIceServerTweaks.WRAPPER.error(PERM_CREATE_FATAL);
-                e.printStackTrace();
-                return;
-            }
-        }
-        String info = CommandHelper.getEntityInfos(player);
-        Path file = Paths.get("%s/%s%s".formatted(PREFIX, info, SUFFIX));
+    public static HashMap<String, Boolean> read(ServerPlayer player) {
+        Path file = DIR.resolve(player.getStringUUID() + ".json");
+        HashMap<String, Boolean> map;
         if (!Files.exists(file)) {
-            HashMap<String, Boolean> permission = new HashMap<>();
-            for (String command : References.commands) {
-                permission.put(command, false);
-            }
-            References.permissions.put(player.getUUID(), permission);
-            write(player);
+            map = new HashMap<>(References.defaultPermissions);
+            References.permissions.put(player.getUUID(), map);
+            return map;
         }
-        String json;
         try {
-            json = Files.readString(file);
+            map = new HashMap<>(Constants.GSON.fromJson(Files.readString(file), permissionsType));
         } catch (IOException e) {
-            BlueIceServerTweaks.WRAPPER.error(PERM_READ_FATAL);
+            Constants.WRAPPER.error(PERM_READ_ERROR);
+            e.printStackTrace();
+            map = new HashMap<>(References.defaultPermissions);
+        } catch (JsonSyntaxException e) {
+            Constants.WRAPPER.error(PERM_PARSE_ERROR);
+            e.printStackTrace();
+            map = new HashMap<>(References.defaultPermissions);
+        }
+        References.permissions.put(player.getUUID(), map);
+        return map;
+    }
+
+    public static void write(ServerPlayer player) {
+        try {
+            Files.createDirectories(DIR);
+        } catch (IOException e) {
+            Constants.WRAPPER.error(PERM_CREATE_ERROR);
             e.printStackTrace();
             return;
         }
-        Gson gson = new Gson();
-        References.permissions.put(player.getUUID(), gson.fromJson(json, HashMap.class));
-    }
-
-    private static void write(ServerPlayer player) {
-        Path path = Paths.get(PREFIX);
-        if (!Files.exists(path)) {
-            try {
-                Files.createDirectory(path);
-            } catch (IOException e) {
-                BlueIceServerTweaks.WRAPPER.error(PERM_CREATE_FATAL);
-                e.printStackTrace();
-                return;
-            }
-        }
-        String info = CommandHelper.getEntityInfos(player);
-        Path file = Paths.get("%s/%s%s".formatted(PREFIX, info, SUFFIX));
+        Path file = DIR.resolve(player.getStringUUID() + ".json");
         if (!Files.exists(file)) {
             try {
                 Files.createFile(file);
             } catch (IOException e) {
-                BlueIceServerTweaks.WRAPPER.error(PERM_CREATE_FATAL);
+                Constants.WRAPPER.error(PERM_CREATE_ERROR);
                 e.printStackTrace();
                 return;
             }
         }
-        Gson gson = new Gson();
-        String json = gson.toJson(References.permissions.get(player.getUUID()));
         try {
-            Files.writeString(file, json);
+            Files.writeString(file, Constants.GSON.toJson(References.permissions.get(player.getUUID())));
         } catch (IOException e) {
-            BlueIceServerTweaks.WRAPPER.error(PERM_WRITE_FATAL);
+            Constants.WRAPPER.error(PERM_WRITE_ERROR);
             e.printStackTrace();
         }
     }

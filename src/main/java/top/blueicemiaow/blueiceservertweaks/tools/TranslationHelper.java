@@ -5,16 +5,32 @@ import top.blueicemiaow.blueiceservertweaks.api.Config;
 import top.blueicemiaow.blueiceservertweaks.api.References;
 import top.blueicemiaow.blueiceservertweaks.api.Translation;
 
-public class TranslationHelper {
+import java.text.MessageFormat;
+
+public final class TranslationHelper {
+    private TranslationHelper() {}
+
     public static void init() {
         // Base
         add("read_config", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {"Config read.", "配置已读取。"}
+                new String[] {"Config loaded.", "配置已读取。"}
         ));
         add("write_config", new Translation(
                 new String[] {"en_us", "zh_cn"},
                 new String[] {"Config written.", "配置已写入。"}
+        ));
+        add("load_entrypoint", new Translation(
+                new String[] {"en_us", "zh_cn"},
+                new String[] {"Loaded entrypoint {2} from {0} ({1}).", "已从 {0}（{1}）加载入口点 {2}。"}
+        ));
+        add("fail_entrypoint", new Translation(
+                new String[] {"en_us", "zh_cn"},
+                new String[] {"Failed to load entrypoint {2} from {0} ({1}).", "无法从 {0}（{1}）加载入口点 {2}。"}
+        ));
+        add("load_entrypoints", new Translation(
+                new String[] {"en_us", "zh_cn"},
+                new String[] {"Loaded all {0,number,#} entrypoint(s).", "已加载全部 {0,number,#} 个入口点。"}
         ));
         add("register_commands", new Translation(
                 new String[] {"en_us", "zh_cn"},
@@ -36,15 +52,19 @@ public class TranslationHelper {
         // Bist
         add("set", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {" is set to: ", "已设置为："}
+                new String[] {"{0} ({1}) is now set to {2}.", "{0}（{1}）已设置为 {2}。"}
+        ));
+        add("set_language", new Translation(
+                new String[] {"en_us", "zh_cn"},
+                new String[] {"Language is now set to {0}.", "语言已设置为 {0}。"}
         ));
         add("update", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {" updated config.", "已更新配置。"}
+                new String[] {"{0} updated the config.", "{0} 已更新配置。"}
         ));
         add("get", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {" now is: ", "现在是："}
+                new String[] {"{0} ({1}) is now {2}.", "{0}（{1}）当前为 {2}。"}
         ));
         add("require_restart", new Translation(
                 new String[] {"en_us", "zh_cn"},
@@ -54,27 +74,27 @@ public class TranslationHelper {
         // Compass
         add("location", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {"Location: ", "位置："}
+                new String[] {"Location: {0}", "位置：{0}"}
         ));
-        add("get", new Translation(
+        add("get_compass", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {" got compass, pointing at: ", "获取了指南针，指向："}
+                new String[] {"{0} obtained a compass pointing to {1}.", "{0} 获取了一个指向 {1} 的指南针。"}
         ));
 
         // Fly
         add("fly_enabled", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {" enabled fly ability.", "已启用飞行能力。"}
+                new String[] {"{0} enabled flight.", "{0} 已启用飞行。"}
         ));
         add("fly_disabled", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {" disabled fly ability.", "已禁用飞行能力。"}
+                new String[] {"{0} disabled flight.", "{0} 已禁用飞行。"}
         ));
 
         // G
         add("g", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {" obtained item: ", "已获取物品："}
+                new String[] {"{0} obtained item {1}.", "{0} 获取了物品 {1}。"}
         ));
 
         // GetInfos - cpu
@@ -84,15 +104,15 @@ public class TranslationHelper {
         ));
         add("name", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {"Name: ", "名称："}
+                new String[] {"Name: {0}", "名称：{0}"}
         ));
         add("core", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {"PP/PC/LC: ", "PP/PC/LC："}
+                new String[] {"PP/PC/LC: {0,number,#}/{1,number,#}/{2,number,#}", "PP/PC/LC：{0,number,#}/{1,number,#}/{2,number,#}"}
         ));
         add("freq", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {"Frequency: ", "频率："}
+                new String[] {"Frequency: {0,number,0.00}{1}", "频率：{0,number,0.00}{1}"}
         ));
 
         // GetInfos - os
@@ -102,11 +122,21 @@ public class TranslationHelper {
         ));
         add("version", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {"Version: ", "版本："}
+                new String[] {"Version: {0}", "版本：{0}"}
         ));
         add("uptime", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {"Uptime: ", "运行时长："}
+                new String[] {"Uptime: {0,number,0.00}{1}", "运行时长：{0,number,0.00}{1}"}
+        ));
+
+        // GetInfos - mc
+        add("mc", new Translation(
+                new String[] {"en_us", "zh_cn"},
+                new String[] {"==== Minecraft ====", "==== Minecraft ===="}
+        ));
+        add("not_found", new Translation(
+                new String[] {"en_us", "zh_cn"},
+                new String[] {"not found", "未找到"}
         ));
 
         // GetInfos - mem
@@ -116,23 +146,23 @@ public class TranslationHelper {
         ));
         add("max", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {"Max: ", "最大值："}
+                new String[] {"Max: {0,number,0.00}{1}", "最大值：{0,number,0.00}{1}"}
         ));
         add("total", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {"Total: ", "总计："}
+                new String[] {"Total: {0,number,0.00}{1}", "总计：{0,number,0.00}{1}"}
         ));
         add("free", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {"Free: ", "空闲："}
+                new String[] {"Free: {0,number,0.00}{1}", "空闲：{0,number,0.00}{1}"}
         ));
         add("used", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {"Used: ", "已使用："}
+                new String[] {"Used: {0,number,0.00}{1}", "已使用：{0,number,0.00}{1}"}
         ));
         add("percentage", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {"Percentage: ", "百分比："}
+                new String[] {"Percentage: {0,number,0.00}%", "百分比：{0,number,0.00}%"}
         ));
 
         // GetInfos - jvm
@@ -142,13 +172,7 @@ public class TranslationHelper {
         ));
         add("vendor", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {"Vendor: ", "供应商："}
-        ));
-
-        // GetInfos - mc
-        add("mc", new Translation(
-                new String[] {"en_us", "zh_cn"},
-                new String[] {"==== Minecraft ====", "==== Minecraft ===="}
+                new String[] {"Vendor: {0}", "供应商：{0}"}
         ));
 
         // GetInfos - mods
@@ -158,57 +182,63 @@ public class TranslationHelper {
         ));
         add("count", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {"Mod Count: ", "模组数量："}
+                new String[] {"Mod Count: {0,number,#}", "模组数量：{0,number,#}"}
         ));
 
         // GM
         add("gm", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {" set gamemode: ", "已切换游戏模式："}
+                new String[] {"{0} set the gamemode to {1}.", "{0} 已将游戏模式设置为 {1}。"}
         ));
         add("unknown_gamemode", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {"Unknown gamemode: ", "未知游戏模式："}
+                new String[] {"Unknown gamemode: {0}.", "未知游戏模式：{0}。"}
         ));
 
         // Goto
         add("goto", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {" teleported to: ", "已传送至："}
+                new String[] {"{0} teleported to {1}.", "{0} 已传送至 {1}。"}
         ));
 
         // Head
         add("get_head", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {" got ", "获取了"}
-        ));
-        add("of_head", new Translation(
-                new String[] {"en_us", "zh_cn"},
-                new String[] {"'s head.", "的头。"}
+                new String[] {"{0} obtained the head of {1}.", "{0} 获取了 {1} 的头。"}
         ));
 
         // K
         add("killed", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {" killed itself.", "自杀了。"}
+                new String[] {"{0} killed itself.", "{0} 自杀了。"}
         ));
         add("tick", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {"Issue /k again in 5 seconds to kill yourself.", "在5秒内再次执行/k以自杀。"}
+                new String[] {"Run /k again within 5 seconds to kill yourself.", "在 5 秒内再次执行 /k 以自杀。"}
+        ));
+
+        // Painting
+        add("get_painting", new Translation(
+                new String[] {"en_us", "zh_cn"},
+                new String[] {"{0} obtained painting {1}.", "{0} 获取了画 {1}。"}
         ));
 
         // SetPermission
-        add("of", new Translation(
+        add("set_permission", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {"'s ", "的"}
+                new String[] {"The {1} permission for {0} is now set to {2}.", "已将 {0} 的 {1} 权限设置为 {2}。"}
         ));
-        add("of_all", new Translation(
+        add("set_permissions", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {"'s every command", "的所有命令"}
+                new String[] {"All permissions for {0} are now set to {1}.", "已将 {0} 的所有权限设置为 {1}。"}
+        ));
+        add("get_permission", new Translation(
+                new String[] {"en_us", "zh_cn"},
+                new String[] {"The {1} permission for {0} is now {2}.", "{0} 的 {1} 权限当前为 {2}。"}
         ));
         add("update_permission", new Translation(
                 new String[] {"en_us", "zh_cn"},
-                new String[] {" updated permission.", "已更新权限。"}
+                new String[] {"{0} updated the permissions.", "{0} 已更新权限。"}
         ));
 
         // Functions
@@ -244,17 +274,25 @@ public class TranslationHelper {
                 new String[] {"en_us", "zh_cn"},
                 new String[] {"Prevent copper block family oxidize", "阻止铜块系列氧化"}
         ));
-        add(Config.prevent_farmland_be_trampled, new Translation(
-                new String[] {"en_us", "zh_cn"},
-                new String[] {"Prevent farmland be trampled", "阻止耕地被踩坏"}
-        ));
         add(Config.prevent_respawn_point_produce_fire, new Translation(
                 new String[] {"en_us", "zh_cn"},
                 new String[] {"Prevent bad respawn point produce fire", "阻止无效重生点起火"}
         ));
+        add(Config.prevent_farmland_be_trampled, new Translation(
+                new String[] {"en_us", "zh_cn"},
+                new String[] {"Prevent farmland be trampled", "阻止耕地被踩坏"}
+        ));
         add(Config.prevent_template_be_consumed, new Translation(
                 new String[] {"en_us", "zh_cn"},
                 new String[] {"Prevent smithing template be consumed", "阻止锻造模板被消耗"}
+        ));
+        add(Config.prevent_villager_be_turned_to_witch, new Translation(
+                new String[] {"en_us", "zh_cn"},
+                new String[] {"Prevent villager be turned into witch", "阻止村民被变为女巫"}
+        ));
+        add(Config.prevent_villager_be_killed_by_zombie, new Translation(
+                new String[] {"en_us", "zh_cn"},
+                new String[] {"Prevent villager be killed by zombie without turning into zombie villager", "阻止村民被僵尸杀死而不变成僵尸村民"}
         ));
         add(Config.remove_anvil_damage_limit, new Translation(
                 new String[] {"en_us", "zh_cn"},
@@ -387,5 +425,9 @@ public class TranslationHelper {
             return References.translations.get(key).get(BlueIceServerTweaks.config.language);
         }
         return key;
+    }
+
+    public static String format(String key, Object... args) {
+        return MessageFormat.format(get(key), args);
     }
 }

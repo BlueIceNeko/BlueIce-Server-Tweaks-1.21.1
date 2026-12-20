@@ -1,6 +1,5 @@
 package top.blueicemiaow.blueiceservertweaks.api;
 
-import net.minecraft.server.level.ServerLevel;
 import top.blueicemiaow.blueiceservertweaks.tools.Post;
 
 import java.util.HashMap;
@@ -10,11 +9,15 @@ import java.util.Set;
 
 public class Config {
     public Config(
-            HashMap<String, Boolean> functions,
+            Map<String, Boolean> functions,
             String language
     ) {
-        this.functions = functions;
+        this.functions = new HashMap<>(functions);
         this.language = language;
+    }
+
+    public Config(Config config) {
+        this(config.functions, config.language);
     }
 
     public static final String enhanced_can_disable_shield = "enhanced_can_disable_shield";
@@ -25,9 +28,11 @@ public class Config {
     public static final String prevent_anvil_break = "prevent_anvil_break";
     public static final String prevent_nether_portal_break = "prevent_nether_portal_break";
     public static final String prevent_copper_oxidize = "prevent_copper_oxidize";
-    public static final String prevent_farmland_be_trampled = "prevent_farmland_be_trampled";
     public static final String prevent_respawn_point_produce_fire = "prevent_respawn_point_produce_fire";
+    public static final String prevent_farmland_be_trampled = "prevent_farmland_be_trampled";
     public static final String prevent_template_be_consumed = "prevent_template_be_consumed";
+    public static final String prevent_villager_be_turned_to_witch = "prevent_villager_be_turned_to_witch";
+    public static final String prevent_villager_be_killed_by_zombie = "prevent_villager_be_killed_by_zombie";
     public static final String remove_anvil_damage_limit = "remove_anvil_damage_limit";
     public static final String remove_enchantment_power_limit = "remove_enchantment_power_limit";
     public static final String remove_lead_length_limit = "remove_lead_length_limit";
@@ -66,11 +71,6 @@ public class Config {
             Map.entry(debug_gamerule, Post::debugGamerule)
     ));
 
-    @FunctionalInterface
-    public interface PostOperation {
-        void run(ServerLevel level, boolean enabled);
-    }
-
     public static final Config defaultConfig = new Config(
             new HashMap<>(Map.ofEntries(
                     Map.entry(enhanced_can_disable_shield, false),
@@ -81,9 +81,11 @@ public class Config {
                     Map.entry(prevent_anvil_break, false),
                     Map.entry(prevent_nether_portal_break, false),
                     Map.entry(prevent_copper_oxidize, false),
-                    Map.entry(prevent_farmland_be_trampled, false),
                     Map.entry(prevent_respawn_point_produce_fire, false),
+                    Map.entry(prevent_farmland_be_trampled, false),
                     Map.entry(prevent_template_be_consumed, false),
+                    Map.entry(prevent_villager_be_turned_to_witch, false),
+                    Map.entry(prevent_villager_be_killed_by_zombie, false),
                     Map.entry(remove_anvil_damage_limit, false),
                     Map.entry(remove_enchantment_power_limit, false),
                     Map.entry(remove_lead_length_limit, false),
@@ -118,10 +120,10 @@ public class Config {
     public HashMap<String, Boolean> functions;
 
     public boolean get(String function) {
-        if (this.functions.containsKey(function)) {
+        if (this.has(function)) {
             return this.functions.get(function);
         }
-        if (defaultConfig.functions.containsKey(function)) {
+        if (defaultConfig.has(function)) {
             return defaultConfig.get(function);
         }
         return false;
@@ -131,5 +133,17 @@ public class Config {
         this.functions.put(function, enabled);
     }
 
+    public boolean has(String function) {
+        return this.functions.containsKey(function);
+    }
+
     public String language;
+
+    public static boolean register(String function, boolean enabled) {
+        if (defaultConfig.has(function)) {
+            return false;
+        }
+        defaultConfig.set(function, enabled);
+        return true;
+    }
 }

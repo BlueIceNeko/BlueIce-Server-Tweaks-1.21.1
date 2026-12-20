@@ -1,15 +1,14 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "building",
-  "pattern": [
-    "ii",
-    "ii"
-  ],
-  "key": {
-    "i": {
+  "ingredients": [
+    {
+      "item": "minecraft:packed_ice"
+    },
+    {
       "item": "minecraft:packed_ice"
     }
-  },
+  ],
   "result": {
     "id": "minecraft:blue_ice",
     "count": 1
